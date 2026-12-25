@@ -7,20 +7,6 @@
 
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\Element;
-use Drupal\Core\Routing\RouteMatchInterface;
-
-/**
- * Implements hook_help().
- */
-function yse_views_exposed_form_help($route_name, RouteMatchInterface $route_match) {
-  if ($route_name == 'help.page.yse_views_exposed_form') {
-    // Main module help for the yse_views_exposed_form module.
-    $output = '';
-    $output .= '<h3>' . t('About') . '</h3>';
-    $output .= '<p>' . t('Adds label to textfield when exposed op creates fieldset') . '</p>';
-    return $output;
-  }
-}
 
 /**
  * Implements hook_form_FORM_ID_alter().
