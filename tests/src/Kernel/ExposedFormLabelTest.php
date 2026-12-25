@@ -6,6 +6,7 @@ namespace Drupal\Tests\yse_views_exposed_form\Kernel;
 
 use Drupal\Component\Utility\Html;
 use Drupal\Tests\views\Kernel\ViewsKernelTestBase;
+use Drupal\views\Plugin\views\exposed_form\ExposedFormPluginInterface;
 use Drupal\views\Views;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -38,17 +39,19 @@ class ExposedFormLabelTest extends ViewsKernelTestBase {
    *   Whether visitors can choose the operator.
    * @param string $operator
    *   The filter's operator.
+   * @param string $table
+   *   The table of the field.
    *
    * @return \DOMXPath
    *   The rendered form.
    */
-  protected function renderForm(string $field, string $plugin_id, bool $expose_operator, string $operator = '='): \DOMXPath {
+  protected function renderForm(string $field, string $plugin_id, bool $expose_operator, string $operator = '=', string $table = 'views_test_data'): \DOMXPath {
     $view = Views::getView('test_view');
     $view->setDisplay();
     $view->displayHandlers->get('default')->overrideOption('filters', [
       $field => [
         'id' => $field,
-        'table' => 'views_test_data',
+        'table' => $table,
         'field' => $field,
         'plugin_id' => $plugin_id,
         'relationship' => 'none',
@@ -64,7 +67,9 @@ class ExposedFormLabelTest extends ViewsKernelTestBase {
       ],
     ]);
     $view->initHandlers();
-    $form = $view->display_handler->getPlugin('exposed_form')->renderExposedForm();
+    $plugin = $view->display_handler->getPlugin('exposed_form');
+    $this->assertInstanceOf(ExposedFormPluginInterface::class, $plugin);
+    $form = $plugin->renderExposedForm();
     $html = (string) $this->container->get('renderer')->renderInIsolation($form);
     return new \DOMXPath(Html::load($html));
   }
@@ -94,7 +99,7 @@ class ExposedFormLabelTest extends ViewsKernelTestBase {
     $this->assertCount(1, $labels);
     $label = $labels->item(0);
     $this->assertInstanceOf(\DOMElement::class, $label);
-    $this->assertSame($text, trim($label->textContent));
+    $this->assertSame($text, trim($label->textContent, " \n"));
     $this->assertSame($hidden, str_contains($label->getAttribute('class'), 'visually-hidden'));
   }
 
@@ -103,7 +108,7 @@ class ExposedFormLabelTest extends ViewsKernelTestBase {
    */
   public function testTextWithOperator(): void {
     $form = $this->renderForm('name', 'string', TRUE);
-    $this->assertSame('Filter label', trim($form->query('//fieldset/legend')->item(0)->textContent));
+    $this->assertSame('Filter label', trim($form->query('//fieldset/legend')->item(0)->textContent, " \n"));
     $this->assertLabel($form, 'name', 'Text Entry', TRUE);
     $this->assertLabel($form, 'name_op', 'Operator', TRUE);
   }
@@ -128,6 +133,15 @@ class ExposedFormLabelTest extends ViewsKernelTestBase {
     $this->assertLabel($form, 'age[value]', NULL);
     $this->assertLabel($form, 'age[min]', 'Minimum');
     $this->assertLabel($form, 'age[max]', 'Maximum');
+  }
+
+  /**
+   * Tests that autocomplete filters are not changed.
+   */
+  public function testAutocompleteWithOperator(): void {
+    $form = $this->renderForm('uid', 'user_name', TRUE, 'in', 'users_field_data');
+    $this->assertCount(1, $form->query("//fieldset//div[contains(@class, 'form-type-entity-autocomplete')]"));
+    $this->assertLabel($form, 'uid', NULL);
   }
 
   /**
