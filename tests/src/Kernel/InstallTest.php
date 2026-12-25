@@ -29,6 +29,7 @@ class InstallTest extends KernelTestBase {
 
     $this->container->get('module_installer')->install(['yse_views_exposed_form']);
     $this->assertTrue(\Drupal::moduleHandler()->moduleExists('yse_views_exposed_form'));
+    $this->assertTrue(\Drupal::moduleHandler()->moduleExists('views'));
 
     \Drupal::service('module_installer')->uninstall(['yse_views_exposed_form']);
     $this->assertFalse(\Drupal::moduleHandler()->moduleExists('yse_views_exposed_form'));

@@ -1,6 +1,10 @@
 {
   "name": "slattery/yse_views_exposed_form",
-  "description": "walks form structure to add back hidden labels to input pairs in a fieldset",
+  "description": "Adds a hidden label to text filters in Views exposed forms if visitors can choose the operator.",
   "type": "drupal-custom-module",
-  "license": "GPL-2.0-or-later"
+  "license": "GPL-2.0-or-later",
+  "require": {
+    "php": ">=8.3",
+    "drupal/core": "^11.5"
+  }
 }
