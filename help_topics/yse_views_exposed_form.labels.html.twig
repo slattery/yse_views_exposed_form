@@ -1,0 +1,14 @@
+---
+label: 'Labels in exposed forms'
+top_level: true
+---
+<h2>{% trans %}Goal{% endtrans %}</h2>
+<p>{% trans %}Understand which filters in an exposed form get a hidden label for screen readers.{% endtrans %}</p>
+<h2>{% trans %}What the module does{% endtrans %}</h2>
+<p>{% trans %}If an exposed filter has <em>Expose operator</em> turned on, Views groups the operator and the value under the label of the filter, and the box for the value has no label of its own. This module gives the box the label <em>Text Entry</em>. Only screen readers announce it, so the page looks the same.{% endtrans %}</p>
+<p>{% trans %}This happens in all views. There are no settings.{% endtrans %}</p>
+<h2>{% trans %}Which filters are not changed{% endtrans %}</h2>
+<ul>
+  <li>{% trans %}Filters without <em>Expose operator</em>. Views already labels them.{% endtrans %}</li>
+  <li>{% trans %}Number, date and autocomplete filters. If their operator is exposed, the box for a single value still has no label.{% endtrans %}</li>
+</ul>

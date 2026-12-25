@@ -1,8 +1,8 @@
----
-core: 8.x
-core_version_requirement: '^8 || ^9 || ^10'
-description: 'helping with views exposed forms, aria, etc.'
 name: 'YSE Views Exposed Form'
-package: views
 type: module
-version: v1.1.2
+description: 'Adds a hidden label to text filters in Views exposed forms if visitors can choose the operator.'
+package: Views
+version: v3.0.0
+core_version_requirement: ^11.5
+dependencies:
+  - drupal:views

@@ -2,39 +2,31 @@
 
 /**
  * @file
- * Contains yse_views_exposed_form.module.
+ * Hook implementations for the YSE Views Exposed Form module.
  */
 
-use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Render\Element;
 
 /**
- * Implements hook_help().
+ * Implements hook_form_FORM_ID_alter().
+ *
+ * If visitors can choose the operator of a filter, Views puts the operator and
+ * the value in a fieldset and removes the label of the value. This gives text
+ * boxes directly in such a fieldset a label for screen readers.
  */
-function yse_views_exposed_form_help($route_name, RouteMatchInterface $route_match) {
-  if ($route_name == 'help.page.yse_views_exposed_form') {
-    // Main module help for the yse_views_exposed_form module.
-      $output = '';
-      $output .= '<h3>' . t('About') . '</h3>';
-      $output .= '<p>' . t('Adds label to textfield when exposed op creates fieldset') . '</p>';
-      return $output;
-  }
-}
-
-
-function yse_views_exposed_form_form_alter(&$form, FormStateInterface $form_state, $form_id) { 
-  if ($form['#form_id'] == 'views_exposed_form') {
-    foreach ($form as $key => $el) {
-      if ( $el and is_array($el) and $el['#type'] and $el['#type'] == 'fieldset' ){
-        foreach ($el as $k => $v){
-          if ( is_array($v) and $v['#type'] == 'textfield' ){
-            if (!$v['#title']){                
-              $form[$key][$k]['#title'] = "Text Entry";
-              $form[$key][$k]['#title_display'] = "invisible";
-            }
-          }
-        }
+function yse_views_exposed_form_form_views_exposed_form_alter(array &$form, FormStateInterface $form_state, string $form_id): void {
+  foreach (Element::children($form) as $key) {
+    if (($form[$key]['#type'] ?? NULL) !== 'fieldset') {
+      continue;
+    }
+    foreach (Element::children($form[$key]) as $child) {
+      $element = &$form[$key][$child];
+      if (($element['#type'] ?? NULL) === 'textfield' && empty($element['#title'])) {
+        $element['#title'] = t('Text Entry');
+        $element['#title_display'] = 'invisible';
       }
+      unset($element);
     }
   }
 }
